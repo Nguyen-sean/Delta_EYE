@@ -1,0 +1,10 @@
+__pycache__/
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+test/*.log
+test/tang_toc_ket_qua.txt
+in_an/truc_imu.*
+# bản sao lưu flash của board (có thể chứa thông tin Wi-Fi) và file MicroPython tải về
+backup/
+micropython/

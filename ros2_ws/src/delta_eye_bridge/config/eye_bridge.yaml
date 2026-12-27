@@ -1,0 +1,11 @@
+eye_bridge:
+  ros__parameters:
+    port: /dev/delta_eye      # symlink từ udev (xem udev/99-delta-eye.rules)
+    max_rate_hz: 10.0         # master chỉ nhận tối đa 15 lệnh move/giây
+    max_tilt: 12.0            # độ, giống MAX_TILT trong pc/eye_movie.py
+    deadband_deg: 0.3
+    move_ms: 150
+    az_offset: 0.0
+    flip_x: false
+    auto_ready: true          # tự clear/home khi khởi động
+    status_hz: 1.0

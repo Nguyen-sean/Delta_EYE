@@ -1,0 +1,6 @@
+# Đặt tên cố định /dev/delta_eye cho ESP32 master.
+# Lấy thông tin:  udevadm info -a -n /dev/ttyACM0 | grep -E 'idVendor|idProduct|serial'
+# ESP32-C3/S3 USB-Serial/JTAG gốc: idVendor=303a, idProduct=1001
+# Nếu dùng chip CP210x: idVendor=10c4, idProduct=ea60 ; CH340: 1a86 / 7523
+# Sửa 2 giá trị dưới cho đúng board, thêm ATTRS{serial}=="..." nếu có nhiều board cùng loại.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", SYMLINK+="delta_eye", MODE="0666"

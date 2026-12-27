@@ -1,0 +1,14 @@
+vor_node:
+  ros__parameters:
+    eyes: [1]                  # [1] = node 1-3, [1, 2] = cả 6 node
+    neutral_file: '~/ros2_ws/neutral3.txt'
+    motor_sign: [1, 1, 1, 1, 1, 1]
+    gain: 1.0                  # góc mắt / góc đầu
+    leak_s: 3.0                # mắt tự về giữa; 0 = không
+    max_tilt: 10.0
+    max_twist: 10.0
+    imu_axes: ['x', 'y', 'z']  # trục IMU ứng với x, y, z của mắt; thêm '-' để đảo
+    imu_hz: 100.0
+    deadband_deg: 0.05
+    maxhz: 0                   # 0 = giữ cấu hình trên node. Đặt > 0 sẽ LƯU vào node
+    accel: 0
