@@ -10,7 +10,7 @@ Dựa trên V3 (commit 6404e6b). Không còn board master và ESP-NOW.
 |---|---|
 | `firmware/` | `node3.py`, `proto3.py` giữ nguyên V3; `node_usb.py`, `imu_node.py` mới |
 | `ros2_ws/src/delta_eye_v3/` | Gói ROS 2 thay cho master |
-| `test/` | Giả lập: `python3 -B test/test_usb.py` |
+| `test/` | Giả lập: `python3 -B test/test_usb.py`, `python3 -B test/test_imu.py`, `./test/test_dieu_khien.sh` |
 
 ## 1. Nạp node
 Bộ robot 2 (V4) dùng `node4.py`, `proto4.py` (lấy từ board); `flash_nodes.sh` tự chọn theo MAC.
@@ -44,6 +44,9 @@ IMU khung dùng cho VOR (`/head/gyro`); IMU mắt chỉ phát ra `/eye/gyro` đ�
 Motor cấp 12 V riêng như cũ.
 
 ## 3. Chạy
+`Dockerfile` cần image nền tên `ros2-jazzy`. Máy chưa có thì tạo một lần:
+`docker pull ros:jazzy-ros-base && docker tag ros:jazzy-ros-base ros2-jazzy`
+
 ```bash
 sudo ~/delta_v3_usb/run.sh
 # trong container:
@@ -63,6 +66,15 @@ ros2 topic pub --once /eye/gaze geometry_msgs/msg/Vector3 "{x: 0.0, y: 5.0, z: 0
 ```
 Nếu đã calib bằng master: chép `neutral3.txt` vào `ros2_ws/`.
 
+### Điều khiển bằng bàn phím
+```bash
+bash ~/ros2_ws/1_chay_mat.sh      # terminal 1 trong container
+bash ~/ros2_ws/2_dieu_khien.sh    # terminal 2 trong container
+```
+Gõ `h` (home), đợi xong, gõ `x` (về giữa), rồi `w` `a` `s` `d`. Lệnh nào không chạy được thì chương trình in lý do.
+Sau khi mất home hoặc có lỗi phải gõ `x` lại rồi mới nhìn các hướng được.
+`x` luôn đưa cả 3 motor về `GIUA` = 12.8 độ, không đọc `neutral3.txt`; nếu calib ra số khác thì sửa `GIUA` trong `dieu_khien.py`.
+
 ## 5. Bật VOR
 ```bash
 ros2 service call /eye/vor std_srvs/srv/SetBool "{data: true}"
@@ -80,5 +92,10 @@ Ghi dữ liệu: `ros2 bag record /head/gyro /eye/target /eye/status`
 - Lỗi bất kỳ -> dừng tất cả; `/eye/clear` rồi `/eye/home` nếu cần.
 
 ## Chưa kiểm chứng
-Chỉ mới chạy giả lập. Mới thử 1 node động cơ thật, không quay motor, chưa đọc MPU6050 thật (node IMU mới thử với I2C giả: `python3 -B test/test_imu.py`), chưa build trong ROS 2.
+Đã chạy trên Pi thật: build trong ROS 2, `vor_node` nhận đủ 3 node (đã home, encoder tốt).
+`dieu_khien.py` mới chạy với ROS 2 thật và robot giả (`./test/test_dieu_khien.sh`), **chưa chạy trên robot thật**:
+- Chiều `w` `a` `s` `d` có đúng lên / trái / xuống / phải không. Sai thì đổi số trong `HUONG`.
+- Mắt có nhìn thẳng ở 12.8 độ không, 5 độ mỗi hướng có chạm cơ khí không.
+- Home thật mất bao lâu.
+
 Riêng việc đọc USB trên node có thể làm xung STEP lệch nhịp khi nhận lệnh liên tục.

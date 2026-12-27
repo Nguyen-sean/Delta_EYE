@@ -1,5 +1,6 @@
 """Node ROS 2: IMU -> VOR -> 3 (hoặc 6) node động cơ qua USB."""
 import json
+import signal
 
 import rclpy
 from geometry_msgs.msg import Vector3, Vector3Stamped
@@ -132,6 +133,7 @@ def main(args=None):
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)    # ros2 launch gửi SIGINT lần 2: đừng cắt ngang lúc dừng motor
         node.rig.stop()         # không publish gì sau khi ROS đã tắt
         node.destroy_node()
         rclpy.try_shutdown()
