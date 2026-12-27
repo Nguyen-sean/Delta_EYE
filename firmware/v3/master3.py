@@ -75,6 +75,7 @@ HELP = """Lệnh (thế hệ 3 - hai mắt):
   range [twist]       : góc nghiêng tối đa theo hướng (mỗi mắt đang bật)
   move d1 d2 d3 [ms]  : 3 trục của MỖI mắt đang bật tới góc d1,d2,d3 (độ)
   goto n deg [ms]     : chỉ node n (1..6) tới góc deg
+  center [n|e1|e2] [ms] : đưa node về giữa hành trình (min+max)/2 của chính nó (mặc định: mắt đang bật)
   home [n|e1|e2]      : home (mặc định: các mắt đang bật)
   stop                : dừng khẩn cấp tất cả
   release [n|e1|e2] / enable [n|e1|e2]
@@ -747,6 +748,14 @@ class Master:
                 targets = [n.target for n in self.nodes]
                 targets[nid - 1] = int(round(float(a[1]) * 1000))
                 self.send_move(targets, mask, int(a[2]) if len(a) > 2 else None)
+            elif c == 'center':
+                mask = self.parse_mask(a[:1])
+                ms = int(a[1]) if len(a) > 1 else None
+                targets = [n.target for n in self.nodes]
+                for n in self.nodes:
+                    if mask & n.bit:              # mỗi node có hành trình riêng
+                        targets[n.id - 1] = int(round((n.c('min') + n.c('max')) / 2 * 1000))
+                self.send_move(targets, mask, ms)
             elif c == 'home':
                 mask = self.parse_mask(a)
                 if self.fault:
