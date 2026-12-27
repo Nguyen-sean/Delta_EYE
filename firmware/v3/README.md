@@ -2,7 +2,7 @@
 
 Firmware thế hệ 3 cho robot mắt cầu song song 3-RRR. Một board **master** (ESP32, cắm USB vào máy tính) điều khiển **2 mắt × 3 node** (ESP32-C3 + A4988 + Nema17 hộp số 14:1 + encoder AS5600) qua ESP-NOW.
 
-> Trạng thái: logic đã kiểm tra bằng bộ giả lập trên máy tính (`sim_v3.py`, 23/23 kịch bản qua). **Chưa chạy trên phần cứng thật.**
+> Trạng thái: logic đã kiểm tra bằng bộ giả lập trên máy tính (`sim_v3.py`, 25/25 kịch bản qua). **Chưa chạy trên phần cứng thật.**
 > Các bản cũ vẫn giữ nguyên: bản 1 ở `firmware/`, bản 2 (1 mắt, encoder) ở `firmware/v2/`.
 
 ---
@@ -176,6 +176,7 @@ Kiểm tra: `range` in góc nghiêng tối đa theo từng hướng, tính sao c
 | `range [twist]` | Góc nghiêng tối đa theo hướng |
 | `move d1 d2 d3 [ms]` | 3 trục của **mỗi** mắt đang bật tới góc d1, d2, d3 |
 | `goto n deg [ms]` | Chỉ node `n` (1..6) tới góc `deg` |
+| `center [n\|e1\|e2] [ms]` | Đưa mỗi node về giữa hành trình `(min + max) / 2` của chính nó (mặc định: các mắt đang bật). Muốn đặt `ms` phải ghi node/mắt trước, ví dụ `center e1 1000`. Đây là giữa hành trình motor, không phải vị trí nhìn thẳng đã `calib`. |
 | `home [n\|e1\|e2]` | Home (mặc định: các mắt đang bật) |
 | `stop` | Dừng khẩn cấp **cả 6 node** |
 | `release` / `enable [n\|e1\|e2]` | Nhả / bật motor. Nhả xong phải home lại. |
@@ -305,6 +306,7 @@ Bộ giả lập chạy đúng `node3.py` và `master3.py`. Phần cứng đư�
 - Chỉ bật một mắt, mắt kia không cắm điện: không FAULT, không bị báo OFFLINE.
 - Mắt tắt không nhận lệnh chạy; `eyes 12` chỉ home mắt vừa bật.
 - Node mắt 2 HARD_RESET: khôi phục vị trí. Mất điện: chỉ home lại mắt 2, mắt 1 đứng yên.
+- `center`: đưa cả 6 node, hoặc riêng một mắt, về giữa hành trình riêng của từng node.
 
 Bản 2 (1 mắt) có bộ giả lập riêng: `python3 firmware/v2/sim_v2.py`.
 
